@@ -1,4 +1,10 @@
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+
 from routebench import UCB, load, simulate, summarize
 
 
@@ -36,3 +42,32 @@ class RouterTests(unittest.TestCase):
             self.assertEqual((r["reward"], r["regret"]), (-1, 0))
         with self.assertRaises(ValueError):
             list(simulate(*load("examples/support.json"), 0, 1))
+
+    def test_task_means_from_one_pass(self):
+        data = load("examples/support.json")
+        rows = list(simulate(*data, 100, 26))
+        detailed = summarize(iter(rows), by_task=True)
+        for policy, overall in summarize(rows).items():
+            tasks = detailed[policy].pop("tasks")
+            self.assertEqual(detailed[policy], overall)
+            self.assertEqual(set(tasks), set(data[1]))
+            for task, metrics in tasks.items():
+                subset = [r for r in rows if r["task"] == task and r["policy"] == policy]
+                self.assertIs(type(metrics["count"]), int)
+                expected = {"count": len(subset), **summarize(subset)[policy]}
+                self.assertEqual(metrics, expected)
+
+    def test_by_task_cli_preserves_summary_and_trace(self):
+        command = [sys.executable, "routebench.py", "examples/support.json", "--trace"]
+        with tempfile.TemporaryDirectory() as tmp:
+            plain = Path(tmp) / "plain.csv"
+            detailed = Path(tmp) / "detailed.csv"
+            baseline = subprocess.check_output([*command, plain], text=True)
+            self.assertEqual(baseline, Path("examples/summary.json").read_text())
+            output = subprocess.check_output([*command, detailed, "--by-task"])
+            report = json.loads(output)
+            self.assertEqual(plain.read_bytes(), detailed.read_bytes())
+            for metrics in report.values():
+                tasks = metrics.pop("tasks")
+                self.assertEqual(sum(t["count"] for t in tasks.values()), 3000)
+            self.assertEqual(report, json.loads(baseline))

@@ -84,21 +84,39 @@ def simulate(costs, tasks, rounds, seed):
             )
 
 
-def summarize(rows):
-    totals = defaultdict(lambda: defaultdict(float))
-    for row in rows:
-        group = totals[row["policy"]]
-        group["n"] += 1
-        for key in ("success", "cost", "reward", "regret"):
+METRICS = ("success", "cost", "reward", "regret")
+
+
+def summarize(rows, *, by_task=False):
+    """Compute policy means and optional task breakdowns in one pass."""
+
+    def new_group():
+        return {"count": 0, **dict.fromkeys(METRICS, 0.0)}
+
+    def accumulate(group, row):
+        group["count"] += 1
+        for key in METRICS:
             group[key] += row[key]
-    return {
-        name: {
-            key: round(value / group["n"], 5)
-            for key, value in group.items()
-            if key != "n"
-        }
-        for name, group in totals.items()
-    }
+
+    def means(group):
+        return {key: round(group[key] / group["count"], 5) for key in METRICS}
+
+    totals = defaultdict(new_group)
+    tasks = defaultdict(lambda: defaultdict(new_group))
+    for row in rows:
+        name = row["policy"]
+        accumulate(totals[name], row)
+        if by_task:
+            accumulate(tasks[name][row["task"]], row)
+
+    result = {name: means(group) for name, group in totals.items()}
+    if by_task:
+        for name, groups in tasks.items():
+            result[name]["tasks"] = {
+                task: {"count": group["count"], **means(group)}
+                for task, group in groups.items()
+            }
+    return result
 
 
 def main():
@@ -107,6 +125,11 @@ def main():
     p.add_argument("--rounds", type=int, default=3000)
     p.add_argument("--seed", type=int, default=26)
     p.add_argument("--trace", type=Path)
+    p.add_argument(
+        "--by-task",
+        action="store_true",
+        help="include counts and mean metrics for each observed task under each policy",
+    )
     args = p.parse_args()
     try:
         costs, tasks = load(args.scenario)
@@ -124,9 +147,9 @@ def main():
                         writer.writerow(row)
                         yield row
 
-                summary = summarize(record(rows))
+                summary = summarize(record(rows), by_task=args.by_task)
         else:
-            summary = summarize(rows)
+            summary = summarize(rows, by_task=args.by_task)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         p.error(str(exc))
     print(json.dumps(summary, indent=2))

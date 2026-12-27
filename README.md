@@ -25,6 +25,30 @@ The command prints a JSON summary and creates a decision trace. Pick a fresh fil
 
 **These are simulated outcomes.** The example deliberately gives each tool a specialty. A single global ranking loses that information. Separating the task types lets the router learn when a cheap lookup is enough.
 
+## Find costly mistakes by task
+
+Which task has the highest mean regret? Add `--by-task` to keep the overall averages and include a `tasks` object under each policy.
+
+```sh
+python routebench.py examples/support.json --rounds 3000 --seed 26 --by-task
+```
+
+For example, `global-ucb.tasks.order_status` contains
+
+```json
+{
+  "count": 991,
+  "success": 0.51362,
+  "cost": 0.14917,
+  "reward": 0.36445,
+  "regret": 0.61798
+}
+```
+
+Global UCB succeeded on just 51.36% of the 991 order requests. On those same requests, task UCB succeeded on 95.86% and cut mean cost from 0.14917 to 0.02354.
+
+Each task appears only if sampled. Its `count` is the number of rounds for that task, and all four metrics are averages over those rounds. The report uses a single pass through the same decisions, so combining `--by-task` with `--trace` leaves the CSV unchanged.
+
 ## Inside one round
 
 1. Sample a task type uniformly. Draw a potential success or failure for each tool once. All policies that select the same tool in that round receive the same outcome.
