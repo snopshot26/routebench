@@ -1,0 +1,26 @@
+{
+  "cheapest": {
+    "success": 0.425,
+    "cost": 0.02,
+    "reward": 0.405,
+    "regret": 0.42897
+  },
+  "random": {
+    "success": 0.58267,
+    "cost": 0.10087,
+    "reward": 0.4818,
+    "regret": 0.34956
+  },
+  "global-ucb": {
+    "success": 0.66433,
+    "cost": 0.14945,
+    "reward": 0.51488,
+    "regret": 0.31668
+  },
+  "task-ucb": {
+    "success": 0.89833,
+    "cost": 0.10365,
+    "reward": 0.79468,
+    "regret": 0.03483
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "cost": {"lookup": 0.02, "search": 0.07, "reason": 0.21},
+  "success": {
+    "order_status": {"lookup": 0.98, "search": 0.35, "reason": 0.47},
+    "policy_question": {"lookup": 0.19, "search": 0.90, "reason": 0.88},
+    "diagnosis": {"lookup": 0.10, "search": 0.36, "reason": 0.91}
+  }
+}
