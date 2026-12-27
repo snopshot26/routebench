@@ -21,7 +21,7 @@ The command prints a JSON summary and creates a decision trace. Pick a fresh fil
 | Global UCB | 66.43% | 0.149 | 0.515 | 0.317 |
 | UCB per task type | 89.83% | 0.104 | 0.795 | 0.035 |
 
-[Full precision summary](examples/summary.json) · [Scenario](examples/support.json) · [Implementation](routebench.py)
+[JSON summary](examples/summary.json) · [Scenario](examples/support.json) · [Implementation](routebench.py)
 
 **These are simulated outcomes.** The example deliberately gives each tool a specialty. A single global ranking loses that information. Separating the task types lets the router learn when a cheap lookup is enough.
 
