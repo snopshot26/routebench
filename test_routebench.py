@@ -72,6 +72,23 @@ class RouterTests(unittest.TestCase):
             self.assertIn("At least one round required", result.stderr)
             self.assertFalse(trace.exists())
 
+    def test_duplicate_cost_leaves_no_trace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scenario = Path(tmp) / "scenario.json"
+            trace = Path(tmp) / "trace.csv"
+            scenario.write_text(
+                '{"cost":{"plain":0,"plain":1},"success":{"simple":{"plain":1}}}'
+            )
+            result = subprocess.run(
+                [sys.executable, "routebench.py", scenario, "--trace", trace],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Duplicate scenario key 'plain'", result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertFalse(trace.exists())
+
     def test_by_task_cli_preserves_summary_and_trace(self):
         command = [sys.executable, "routebench.py", "examples/support.json", "--trace"]
         with tempfile.TemporaryDirectory() as tmp:

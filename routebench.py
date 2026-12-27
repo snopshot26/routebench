@@ -10,7 +10,17 @@ from pathlib import Path
 
 
 def load(path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    def unique_keys(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f"Duplicate scenario key {key!r}")
+            obj[key] = value
+        return obj
+
+    data = json.loads(
+        Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+    )
     costs, tasks = data["cost"], data["success"]
 
     def valid(x):
