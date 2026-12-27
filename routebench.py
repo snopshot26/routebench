@@ -51,6 +51,10 @@ class UCB:
 def simulate(costs, tasks, rounds, seed):
     if rounds < 1:
         raise ValueError("At least one round required")
+    return _simulate(costs, tasks, rounds, seed)
+
+
+def _simulate(costs, tasks, rounds, seed):
     world = random.Random(seed)
     policy = random.Random(seed + 1)
     tools = list(costs)

@@ -52,10 +52,25 @@ class RouterTests(unittest.TestCase):
             self.assertEqual(detailed[policy], overall)
             self.assertEqual(set(tasks), set(data[1]))
             for task, metrics in tasks.items():
-                subset = [r for r in rows if r["task"] == task and r["policy"] == policy]
+                subset = [
+                    r for r in rows if r["task"] == task and r["policy"] == policy
+                ]
                 self.assertIs(type(metrics["count"]), int)
                 expected = {"count": len(subset), **summarize(subset)[policy]}
                 self.assertEqual(metrics, expected)
+
+    def test_invalid_rounds_leave_no_trace(self):
+        command = [sys.executable, "routebench.py", "examples/support.json"]
+        with tempfile.TemporaryDirectory() as tmp:
+            trace = Path(tmp) / "trace.csv"
+            result = subprocess.run(
+                [*command, "--rounds", "0", "--trace", trace, "--by-task"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("At least one round required", result.stderr)
+            self.assertFalse(trace.exists())
 
     def test_by_task_cli_preserves_summary_and_trace(self):
         command = [sys.executable, "routebench.py", "examples/support.json", "--trace"]
