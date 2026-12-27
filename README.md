@@ -1,8 +1,8 @@
-![Routebench compares the average rewards of four routing policies over 3,000 synthetic support tasks.](docs/cover.svg)
+![Routebench compares the average rewards of four routing policies over 3,000 synthetic support tasks.](docs/cover.png)
 
 # Routebench
 
-A support agent can look up an order, search a knowledge base or call a more expensive reasoning tool. **When is the extra cost worth paying?** Routebench gives four routing policies the same requests and measures how quickly they learn which tool fits each job.
+A support router can look up an order, search a knowledge base or call a more expensive reasoning tool. **When is the extra cost worth paying?** Routebench gives four routing policies the same requests and measures how quickly they learn which tool fits each job.
 
 ## Run the benchmark
 
